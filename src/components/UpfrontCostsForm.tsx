@@ -3,7 +3,7 @@ import type { UpfrontCosts, CustomFee, BankScheme } from '../utils/types';
 import { formatRupiah } from '../utils/formatters';
 import { CurrencyInput } from './CurrencyInput';
 import { getBphtbFormulaString } from '../utils/kprCalculations';
-import { Trash2, ReceiptText, FileSignature } from 'lucide-react';
+import { Trash2, ReceiptText, FileSignature, AlertTriangle } from 'lucide-react';
 
 interface UpfrontCostsFormProps {
   upfrontCosts: UpfrontCosts;
@@ -13,6 +13,8 @@ interface UpfrontCostsFormProps {
   plafond: number;
   activeBankScheme: BankScheme;
   onUpdateBankScheme: (scheme: Partial<BankScheme>) => void;
+  earlyPaymentPenalty: number; // % sisa pokok, hanya berlaku saat jual/pelunasan awal
+  onEarlyPaymentPenaltyChange: (rate: number) => void;
 }
 
 export const UpfrontCostsForm: React.FC<UpfrontCostsFormProps> = ({
@@ -23,6 +25,8 @@ export const UpfrontCostsForm: React.FC<UpfrontCostsFormProps> = ({
   plafond,
   activeBankScheme,
   onUpdateBankScheme,
+  earlyPaymentPenalty,
+  onEarlyPaymentPenaltyChange,
 }) => {
   const [newFeeName, setNewFeeName] = useState('');
   const [newFeeAmount, setNewFeeAmount] = useState(0);
@@ -365,6 +369,40 @@ export const UpfrontCostsForm: React.FC<UpfrontCostsFormProps> = ({
             <span style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>Subtotal Biaya Transaksi & Notaris</span>
             <strong style={{ color: 'var(--primary)' }}>{formatRupiah(transactionFeesCost + bphtbCost)}</strong>
           </div>
+        </div>
+
+        {/* Penalti Pelunasan Dipercepat — tidak masuk total biaya akad, dipakai di perhitungan harga jual */}
+        <div style={{ background: 'var(--warning-light)', border: '1px solid rgba(245,158,11,0.3)', padding: '12px 14px', borderRadius: 'var(--radius-md)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <AlertTriangle size={16} style={{ color: 'var(--warning)' }} />
+                <strong style={{ fontSize: '0.85rem' }}>Penalti Pelunasan Dipercepat</strong>
+                <span className="badge badge-warning" style={{ fontSize: '0.65rem' }}>Saat Jual / Lunas Awal</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px' }}>
+                <div className="input-wrapper" style={{ width: '90px' }}>
+                  <input
+                    type="number"
+                    step="0.1"
+                    className="input-field input-field-suffixed"
+                    style={{ padding: '4px 8px', fontSize: '0.8rem' }}
+                    value={earlyPaymentPenalty || ''}
+                    onChange={(e) => onEarlyPaymentPenaltyChange(Number(e.target.value))}
+                  />
+                  <span className="input-suffix" style={{ fontSize: '0.7rem' }}>%</span>
+                </div>
+                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>x sisa pokok</span>
+              </div>
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              <strong style={{ fontSize: '1rem', color: 'var(--warning)' }}>{formatRupiah((earlyPaymentPenalty / 100) * plafond)}</strong>
+              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>bila dijual di awal (sisa pokok = plafond)</div>
+            </div>
+          </div>
+          <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '8px', marginBottom: 0 }}>
+            Isi 0 bila bank tidak mengenakan penalti. Tidak masuk Total Biaya-biaya (bukan biaya akad) — dipotong dari hasil jual di tab Kalender: Harga Jual − Pajak Penjual − Sisa Pokok − Penalti.
+          </p>
         </div>
 
         {/* Biaya Renovasi */}

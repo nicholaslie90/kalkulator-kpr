@@ -1310,6 +1310,8 @@ export default function App() {
                 plafond={plafond}
                 activeBankScheme={inputs}
                 onUpdateBankScheme={(updatedFees) => setBankSchemes(bankSchemes.map(b => b.id === selectedBankSchemeId ? { ...b, ...updatedFees } : b))}
+                earlyPaymentPenalty={earlyPaymentPenalty}
+                onEarlyPaymentPenaltyChange={setEarlyPaymentPenalty}
               />
               
               <div className="glass-panel" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px', justifyContent: 'center' }}>
